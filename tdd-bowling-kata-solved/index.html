@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+    <title>Solution to the Bowling TDD Kata - you!</title>
+    
+    
+    <meta http-equiv="content-type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1"><meta name="description" content="placeholder description text for your blog! Solution to the Bowling TDD Kata "/><meta name="keywords" content="tdd, code, software engineering" />
+    <meta property="og:title" content="My blog! -&nbsp;Solution to the Bowling TDD Kata" />
+    <meta property="og:type" content="website"/><meta property="og:url" content="https:&#x2F;&#x2F;andreas.hartel.me&#x2F;tdd-bowling-kata-solved&#x2F;"/><meta property="og:description" content="placeholder description text for your blog!"/>
+    <link rel="preload" href="https://andreas.hartel.me/assets/fonts/FiraCode-Regular.woff2" as="font" type="font/woff2" crossorigin="anonymous">
+    <link rel="preload" href="https://andreas.hartel.me/assets/fonts/FiraCode-Bold.woff2" as="font" type="font/woff2" crossorigin="anonymous">
+
+    <link rel="stylesheet" href="https://andreas.hartel.me/style.css?h=97e262212a0704163528">
+    <link rel="stylesheet" href=" https://andreas.hartel.me/color/orange.css?h=a5a5d7faf9d4bc3e0b18">
+    
+</head>
+    <body>
+        <div class="container">
+<header class="header">
+    <div class="header__inner">
+        <div class="header__logo">
+            <a href="&#x2F;">
+    <div class="logo">
+        ahartel.github.io
+    </div>
+</a>
+        </div>
+        <div class="menu-trigger">menu</div>
+    </div>
+    
+    <nav class="menu">
+        <ul class="menu__inner menu__inner--desktop">
+            
+            
+                    <li>
+                        <a href="
+    
+        https://andreas.hartel.me
+    
+">home</a>
+                    </li>
+                
+                    <li>
+                        <a href="
+    
+        https://andreas.hartel.me/about
+    
+">about</a>
+                    </li>
+                
+            </ul>
+
+        <ul class="menu__inner menu__inner--mobile">
+            
+        <li>
+            <a href="
+    
+        https://andreas.hartel.me
+    
+">home</a>
+        </li>
+        <li>
+            <a href="
+    
+        https://andreas.hartel.me/about
+    
+">about</a>
+        </li>
+        </ul>
+    </nav>
+
+    </header>
+<div class="content"><article class="post">
+        <header>
+            <h1 class="post-title">
+                <a href="https:&#x2F;&#x2F;andreas.hartel.me&#x2F;tdd-bowling-kata-solved&#x2F;">Solution to the Bowling TDD Kata</a>
+            </h1>
+            
+    <div class="post-meta">
+        <span class="post-date">2024.03.03
+                </span>
+
+        <span class="post-author"></span>
+
+        
+
+    
+    ::
+    #<a href="https://andreas.hartel.me/tags/tdd/">tdd</a>
+        
+    #<a href="https://andreas.hartel.me/tags/code/">code</a>
+        
+    #<a href="https://andreas.hartel.me/tags/software-engineering/">software engineering</a>
+        
+    
+            
+        
+    </div>
+
+            
+    
+</header><p>In a <a href="https://andreas.hartel.me/tdd-katas/">recent blog post</a> I have collected a couple of TDD
+Katas. In this post, I would like to post a solution I found to the Bowling Game Kata.</p>
+<p>Uncle Bob breaks this kata down into the following five tests:</p>
+<ol>
+<li>Gutter game scores zero - When you roll all misses, you get a total score of zero.</li>
+<li>All ones scores 20 - When you knock down one pin with each ball, your total score is 20.</li>
+<li>A spare in the first frame, followed by three pins, followed by all misses scores 16.</li>
+<li>A strike in the first frame, followed by three and then four pins, followed by all misses, scores 24.</li>
+<li>A perfect game (12 strikes) scores 300.</li>
+</ol>
+<p>What follows is a Rust implementation that solves these tests in this order and
+describes the evolution of the code.</p>
+<span id="continue-reading"></span><pre data-lang="rust" style="background-color:#2b303b;color:#c0c5ce;" class="language-rust "><code class="language-rust" data-lang="rust"><span style="color:#b48ead;">use </span><span>itertools::Itertools;
+</span><span>
+</span><span style="color:#b48ead;">fn </span><span style="color:#8fa1b3;">score</span><span>(</span><span style="color:#bf616a;">rolls</span><span>: Vec&lt;(</span><span style="color:#b48ead;">u32</span><span>, </span><span style="color:#b48ead;">u32</span><span>)&gt;) -&gt; </span><span style="color:#b48ead;">u32 </span><span>{
+</span><span>    vec![(</span><span style="color:#d08770;">0</span><span>, </span><span style="color:#d08770;">0</span><span>), (</span><span style="color:#d08770;">0</span><span>, </span><span style="color:#d08770;">0</span><span>)]
+</span><span>        .</span><span style="color:#96b5b4;">into_iter</span><span>()
+</span><span>        .</span><span style="color:#96b5b4;">chain</span><span>(rolls.</span><span style="color:#96b5b4;">into_iter</span><span>())
+</span><span>        .</span><span style="color:#96b5b4;">tuple_windows</span><span>()
+</span><span>        .</span><span style="color:#96b5b4;">map</span><span>(|(</span><span style="color:#bf616a;">a</span><span>, </span><span style="color:#bf616a;">b</span><span>, </span><span style="color:#bf616a;">c</span><span>)| {
+</span><span>            </span><span style="color:#b48ead;">if</span><span> a.</span><span style="color:#d08770;">0 </span><span>== </span><span style="color:#d08770;">10 </span><span>&amp;&amp; b.</span><span style="color:#d08770;">0 </span><span>== </span><span style="color:#d08770;">10 </span><span>{
+</span><span>                a.</span><span style="color:#d08770;">0 </span><span>+ b.</span><span style="color:#d08770;">0 </span><span>+ c.</span><span style="color:#d08770;">0
+</span><span>            }
+</span><span>            </span><span style="color:#b48ead;">else if</span><span> b.</span><span style="color:#d08770;">0 </span><span>== </span><span style="color:#d08770;">10 </span><span>{
+</span><span>                </span><span style="color:#d08770;">2 </span><span>* c.</span><span style="color:#d08770;">0 </span><span>+ </span><span style="color:#d08770;">2 </span><span>* c.</span><span style="color:#d08770;">1
+</span><span>            }
+</span><span>            </span><span style="color:#b48ead;">else if</span><span> b.</span><span style="color:#d08770;">0 </span><span>+ b.</span><span style="color:#d08770;">1 </span><span>== </span><span style="color:#d08770;">10 </span><span>{
+</span><span>                </span><span style="color:#d08770;">2 </span><span>* c.</span><span style="color:#d08770;">0 </span><span>+ c.</span><span style="color:#d08770;">1
+</span><span>            } </span><span style="color:#b48ead;">else </span><span>{
+</span><span>                c.</span><span style="color:#d08770;">0 </span><span>+ c.</span><span style="color:#d08770;">1
+</span><span>            }
+</span><span>        })
+</span><span>        .</span><span style="color:#96b5b4;">sum</span><span>()
+</span><span>}
+</span><span>
+</span><span style="color:#65737e;">/// 1. Gutter game scores zero
+</span><span style="color:#65737e;">///    When you roll all misses, you get a total score of zero.
+</span><span>#[</span><span style="color:#bf616a;">test</span><span>]
+</span><span style="color:#b48ead;">fn </span><span style="color:#8fa1b3;">gutter_game_scores_zero</span><span>() {
+</span><span>    assert_eq!(</span><span style="color:#96b5b4;">score</span><span>(vec![]), </span><span style="color:#d08770;">0</span><span>);
+</span><span>}
+</span><span>
+</span><span style="color:#65737e;">// First test was super easy. Just introduce the function and return 0.
+</span><span>
+</span><span style="color:#65737e;">/// 2. All ones scores 20
+</span><span style="color:#65737e;">///    When you knock down one pin with each ball, your total score is 20.
+</span><span>#[</span><span style="color:#bf616a;">test</span><span>]
+</span><span style="color:#b48ead;">fn </span><span style="color:#8fa1b3;">all_ones_scores_twenty</span><span>() {
+</span><span>    assert_eq!(</span><span style="color:#96b5b4;">score</span><span>(vec![(</span><span style="color:#d08770;">1</span><span>, </span><span style="color:#d08770;">1</span><span>); </span><span style="color:#d08770;">10</span><span>]), </span><span style="color:#d08770;">20</span><span>);
+</span><span>}
+</span><span>
+</span><span style="color:#65737e;">// Second test also still easy. Just have the score function return the sum
+</span><span style="color:#65737e;">// of the elements in the vector.
+</span><span>
+</span><span style="color:#65737e;">/// 3. A spare in the first frame, followed by three pins,
+</span><span style="color:#65737e;">///    followed by all misses scores 16.
+</span><span>#[</span><span style="color:#bf616a;">test</span><span>]
+</span><span style="color:#b48ead;">fn </span><span style="color:#8fa1b3;">a_spare_and_three_scores_16</span><span>() {
+</span><span>    assert_eq!(</span><span style="color:#96b5b4;">score</span><span>(vec![(</span><span style="color:#d08770;">5</span><span>, </span><span style="color:#d08770;">5</span><span>), (</span><span style="color:#d08770;">3</span><span>, </span><span style="color:#d08770;">0</span><span>), (</span><span style="color:#d08770;">0</span><span>, </span><span style="color:#d08770;">0</span><span>)]), </span><span style="color:#d08770;">16</span><span>)
+</span><span>}
+</span><span>
+</span><span style="color:#65737e;">// Third test is more interesting. Now we need to keep tracking state.
+</span><span style="color:#65737e;">// Already, the question arises whether we want to introduce a frame
+</span><span style="color:#65737e;">// abstraction. Could also just iterate over the vector in tuples.
+</span><span style="color:#65737e;">// So the first thing I needed to do was to refactor the implementation
+</span><span style="color:#65737e;">// after the second test to iterate over tuples of 3 rolls.
+</span><span style="color:#65737e;">// From there it was pretty easy, I could just count values double
+</span><span style="color:#65737e;">// whose previous to frames add up to 10.
+</span><span>
+</span><span style="color:#65737e;">/// 4. A strike in the first frame, followed by three and then four pins,
+</span><span style="color:#65737e;">///    followed by all misses, scores 24.
+</span><span>#[</span><span style="color:#bf616a;">test</span><span>]
+</span><span style="color:#b48ead;">fn </span><span style="color:#8fa1b3;">a_strike_then_three_then_four_scores_24</span><span>() {
+</span><span>    assert_eq!(</span><span style="color:#96b5b4;">score</span><span>(vec![(</span><span style="color:#d08770;">10</span><span>, </span><span style="color:#d08770;">0</span><span>), (</span><span style="color:#d08770;">3</span><span>, </span><span style="color:#d08770;">4</span><span>), (</span><span style="color:#d08770;">0</span><span>, </span><span style="color:#d08770;">0</span><span>)]), </span><span style="color:#d08770;">24</span><span>)
+</span><span>}
+</span><span>
+</span><span style="color:#65737e;">// For the forth test I feel it makes sense to introduce a frame as its own
+</span><span style="color:#65737e;">// unit and not just iterate over rolls in a flat way. So first step
+</span><span style="color:#65737e;">// is to refactor the previous code into that.
+</span><span style="color:#65737e;">// After this it was just one more if for the strike case.
+</span><span>
+</span><span style="color:#65737e;">/// 5. A perfect game (12 strikes) scores 300.
+</span><span>#[</span><span style="color:#bf616a;">test</span><span>]
+</span><span style="color:#b48ead;">fn </span><span style="color:#8fa1b3;">a_perfect_game_scores_300</span><span>() {
+</span><span>    assert_eq!(</span><span style="color:#96b5b4;">score</span><span>(vec![(</span><span style="color:#d08770;">10</span><span>, </span><span style="color:#d08770;">0</span><span>); </span><span style="color:#d08770;">11</span><span>]), </span><span style="color:#d08770;">300</span><span>)
+</span><span>}
+</span><span>
+</span><span style="color:#65737e;">// First need to refactor this into iterating over a tuple window of 3.
+</span><span style="color:#65737e;">// From there on it was rather easy to just cover the special case that
+</span><span style="color:#65737e;">// frames a and b were both strikes.
+</span></code></pre>
+
+
+        
+    
+
+        
+        
+    </article></div>
+    <div class="pagination">
+        <div class="pagination__buttons">
+            </div>
+    </div>
+<footer class="footer">
+                    <div class="footer__inner"><div class="copyright">
+            <span>© 2025 <a href="https://github.com/ejmg/zerm">zerm</a> :: Powered by <a href="https://www.getzola.org/">Zola</a></span>
+            <span>:: Theme made by <a href="https://github.com/ejmg">ejmg</a></span>
+        </div>
+    <script type="text/javascript" src="https://andreas.hartel.me/assets/js/main.js"></script>
+</div>
+                    
+
+                </footer></div>
+    </body>
+</html>
