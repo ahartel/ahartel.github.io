@@ -8,7 +8,7 @@ tags = ["creativity", "creative process"]
 
 In today's newsletter by Austin Kleon, he mentions an article portraying an artist called
 Matt Farley. The article appeared in The New York Times Magazine
-(https://www.nytimes.com/2024/03/31/magazine/spotify-matt-farley.html).
+[https://www.nytimes.com/2024/03/31/magazine/spotify-matt-farley.html](https://www.nytimes.com/2024/03/31/magazine/spotify-matt-farley.html).
 Austin quotes the following two paragraphs:
  
 > To Farley, creativity has always been a volume business. That, in fact, is the
